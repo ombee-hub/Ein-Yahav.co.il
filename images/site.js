@@ -16,7 +16,7 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     const li = document.createElement('li');
     li.className = 'drawer-head';
     li.innerHTML = '<button type="button" class="drawer-close" aria-label="סגירה">✕</button>' +
-                   '<a href="index.html" class="drawer-logo-link"><img src="images/ein-yahav-logo.png" alt="עין יהב"></a>';
+                   '<a href="index.html" class="drawer-logo-link"><img src="images/ein-yahav-logo.webp" alt="עין יהב"></a>';
     menu.insertBefore(li, menu.firstChild);
     li.querySelector('.drawer-close').addEventListener('click', () => close());
   }
@@ -82,70 +82,4 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   render(); restart();
   car.addEventListener('mouseenter', () => clearInterval(timer));
   car.addEventListener('mouseleave', restart);
-})();
-
-/* ---------- accessibility panel ---------- */
-(function () {
-  const root = document.documentElement;
-  const KEY = 'einyahav-a11y';
-  const state = JSON.parse(localStorage.getItem(KEY) || '{}');
-
-  const toggles = [
-    { id: 'links',        cls: 'acc-links',        icon: '🔗', label: 'הדגשת קישורים' },
-    { id: 'contrast',     cls: 'acc-contrast',     icon: '◐',  label: 'ניגודיות גבוהה' },
-    { id: 'darkcontrast', cls: 'acc-darkcontrast', icon: '🌙', label: 'ניגודיות כהה' },
-    { id: 'spacing',      cls: 'acc-spacing',      icon: '↔',  label: 'ריווח טקסט' },
-    { id: 'bigtext',      cls: 'acc-bigtext',      icon: 'T',  label: 'טקסט גדול' },
-    { id: 'lineheight',   cls: 'acc-lineheight',   icon: '≡',  label: 'גובה שורה' },
-    { id: 'readable',     cls: 'acc-readable',     icon: 'Df', label: 'גופן קריא' },
-    { id: 'noimg',        cls: 'acc-noimg',        icon: '🖼', label: 'הסתרת תמונות' },
-    { id: 'noanim',       cls: 'acc-noanim',       icon: '⏸',  label: 'ביטול הנפשות' },
-    { id: 'cursor',       cls: 'acc-cursor',       icon: '➤',  label: 'סמן גדול' },
-    { id: 'saturation',   cls: 'acc-saturation',   icon: '💧', label: 'גווני אפור' },
-    { id: 'align',        cls: 'acc-align',        icon: '☰',  label: 'יישור טקסט' }
-  ];
-
-  function apply() {
-    toggles.forEach(t => root.classList.toggle(t.cls, !!state[t.id]));
-    localStorage.setItem(KEY, JSON.stringify(state));
-  }
-
-  const btn = document.createElement('button');
-  btn.className = 'acc-fab';
-  btn.setAttribute('aria-label', 'תפריט נגישות');
-  btn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="4" r="2.2" fill="currentColor"/><path fill="currentColor" d="M12 7c-3 0-5.6-.6-5.6-.6a1 1 0 0 0-.4 1.96S8 8.7 10 8.9v2.2l-1.7 6.2a1.1 1.1 0 0 0 2.12.58L12 13.6l1.58 4.28a1.1 1.1 0 0 0 2.12-.58L14 11.1V8.9c2-.2 4-.54 4-.54a1 1 0 0 0-.4-1.96S15 7 12 7Z"/></svg>';
-
-  const panel = document.createElement('div');
-  panel.className = 'acc-panel';
-  panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-label', 'הגדרות נגישות');
-  panel.innerHTML =
-    '<div class="acc-head"><span>תפריט נגישות</span><button class="acc-close" aria-label="סגירת תפריט הנגישות">✕</button></div>' +
-    '<div class="acc-grid">' +
-      toggles.map(t => '<button class="acc-opt" data-id="' + t.id + '"><span class="acc-ico">' + t.icon + '</span><span>' + t.label + '</span></button>').join('') +
-    '</div>' +
-    '<button class="acc-reset">↻ איפוס כל ההגדרות</button>' +
-    '<a class="acc-statement" href="accessibility.html">להצהרת הנגישות המלאה</a>';
-
-  document.body.appendChild(btn);
-  document.body.appendChild(panel);
-
-  function sync() {
-    panel.querySelectorAll('.acc-opt').forEach(o =>
-      o.classList.toggle('on', !!state[o.dataset.id]));
-  }
-
-  btn.addEventListener('click', () => panel.classList.toggle('open'));
-  panel.querySelector('.acc-close').addEventListener('click', () => panel.classList.remove('open'));
-  panel.querySelectorAll('.acc-opt').forEach(o =>
-    o.addEventListener('click', () => { state[o.dataset.id] = !state[o.dataset.id]; apply(); sync(); }));
-  panel.querySelector('.acc-reset').addEventListener('click', () => {
-    Object.keys(state).forEach(k => delete state[k]); apply(); sync();
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') panel.classList.remove('open'); });
-  document.addEventListener('click', e => {
-    if (panel.classList.contains('open') && !panel.contains(e.target) && !btn.contains(e.target)) panel.classList.remove('open');
-  });
-
-  apply(); sync();
 })();
